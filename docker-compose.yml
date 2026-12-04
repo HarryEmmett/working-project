@@ -51,6 +51,7 @@ services:
     environment:
       DATABASE_URL: postgres://backend_lab:backend_lab@postgres:5432/backend_lab?sslmode=disable
       REDIS_URL: redis://redis:6379
+      LOG_LEVEL: INFO
     ports:
       - "8080:8080"
     depends_on:

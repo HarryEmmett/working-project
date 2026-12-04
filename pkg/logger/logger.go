@@ -1,9 +1,30 @@
 package logger
 
-import "log/slog"
+import (
+	"log/slog"
+	"os"
+	"strings"
+)
 
-// New returns a configured structured logger.
-// TODO: implement (slog, JSON handler, level from config).
-func New() *slog.Logger {
-	return nil
+func New(level string) *slog.Logger {
+	var slogLevel slog.Level
+	switch strings.ToLower(level) {
+	case "debug":
+		slogLevel = slog.LevelDebug
+	case "info":
+		slogLevel = slog.LevelInfo
+	case "warn", "warning":
+		slogLevel = slog.LevelWarn
+	case "error":
+		slogLevel = slog.LevelError
+	default:
+		slogLevel = slog.LevelInfo
+	}
+
+	handler := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		Level: slogLevel,
+	})
+
+	return slog.New(handler)
+
 }

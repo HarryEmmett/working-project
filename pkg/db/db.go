@@ -1,18 +1,25 @@
 package db
 
-import "context"
+import (
+	"context"
+	"fmt"
 
-// DB wraps the shared database connection pool.
-// TODO: wrap a *pgxpool.Pool once implemented.
-type DB struct{}
+	"github.com/jackc/pgx/v5/pgxpool"
+)
 
-// Connect opens a connection pool to Postgres using the given DSN.
-// TODO: implement.
-func Connect(ctx context.Context, dsn string) (*DB, error) {
-	return nil, nil
+type DB struct {
+	pool *pgxpool.Pool
 }
 
-// Close closes the underlying connection pool.
-// TODO: implement.
+func Connect(ctx context.Context, dsn string) (*DB, error) {
+	pool, err := pgxpool.New(ctx, dsn)
+
+	if err != nil {
+		return nil, fmt.Errorf("error creating pool: %w", err)
+	}
+	return &DB{pool: pool}, nil
+}
+
 func (d *DB) Close() {
+	d.pool.Close()
 }
