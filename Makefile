@@ -2,13 +2,17 @@
 
 .PHONY: up down test lint load-test migrate
 
-up: ## TODO: docker compose up (build + start postgres, redis, prometheus, grafana, api)
+up:
+	docker compose up --build -d
 
-down: ## TODO: docker compose down
+down:
+	docker compose down
 
-test: ## TODO: go test ./... (add -race once there's concurrent code to test)
+test:
+	go test ./... # add -race once there's concurrent code to test
 
-lint: ## TODO: go vet / golangci-lint
+lint:
+	go vet ./...
 
 load-test: ## TODO: k6 run against services/api fake endpoints
 
