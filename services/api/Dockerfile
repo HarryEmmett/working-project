@@ -2,9 +2,10 @@
 
 FROM golang:1.26-alpine AS build
 WORKDIR /src
-COPY go.mod ./
-# COPY go.sum ./   # TODO: uncomment once dependencies are added
-RUN go mod download 2>/dev/null || true
+
+COPY go.mod go.sum ./
+
+RUN go mod download
 COPY . .
 RUN go build -o /out/api ./services/api
 
