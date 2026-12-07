@@ -14,13 +14,10 @@ import (
 	"github.com/harryemmett/backend-lab/pkg/config"
 	"github.com/harryemmett/backend-lab/pkg/db"
 	"github.com/harryemmett/backend-lab/pkg/logger"
+	"github.com/harryemmett/backend-lab/pkg/metrics"
 	"github.com/harryemmett/backend-lab/services/api/handlers"
 )
 
-// TODO:
-//   - build chi router, mount pkg/metrics middleware
-//   - register routes: GET /health, GET /fast, GET /slow, GET /big, GET /metrics
-//   - start http.Server with graceful shutdown on SIGINT/SIGTERM
 func main() {
 	logger := logger.New(config.LoadLogger().LogLevel)
 	config, err := config.Load()
@@ -44,7 +41,12 @@ func main() {
 
 	router := chi.NewRouter()
 
+	router.Use(metrics.Middleware)
+	router.Get("/metrics", metrics.Handler().ServeHTTP)
 	router.Get("/health", handlers.Health)
+	router.Get("/slow", handlers.Slow)
+	router.Get("/fast", handlers.Fast)
+	router.Get("/big", handlers.BigBody)
 
 	srv := &http.Server{
 		Addr:              ":8080",

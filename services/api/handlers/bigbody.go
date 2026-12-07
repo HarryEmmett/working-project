@@ -1,10 +1,14 @@
 package handlers
 
-import "net/http"
+import (
+	"bytes"
+	"net/http"
+)
 
-// BigBody is a fake endpoint that returns a large response body, used to
-// exercise the response-size histogram on the metrics dashboard.
-// TODO: implement.
+var fakeBody = bytes.Repeat([]byte("@"), 1<<20)
+
 func BigBody(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusNotImplemented)
+	w.Header().Set("Content-Type", "text/plain")
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(fakeBody))
 }
