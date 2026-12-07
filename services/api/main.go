@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
+	"time"
 
 	"github.com/harryemmett/backend-lab/pkg/config"
 	"github.com/harryemmett/backend-lab/pkg/db"
@@ -19,18 +21,26 @@ func main() {
 	config, err := config.Load()
 
 	if err != nil {
-		logger.Error(err.Error())
-		os.Exit(1)
+		exit(err, logger)
 	}
 
-	ctx := context.Background()
 	logger.Info("connecting to db")
+
+	connectCtx := context.Background()
+	ctx, cancel := context.WithTimeout(connectCtx, 5*time.Second)
+	defer cancel()
 
 	pool, err := db.Connect(ctx, config.DBURL)
 
 	if err != nil {
-		defer pool.Close()
+		exit(err, logger)
 	}
 
+	defer pool.Close()
 	fmt.Println("starting", config.DBURL, config.RedisURL, logger)
+}
+
+func exit(err error, logger *slog.Logger) {
+	logger.Error(err.Error())
+	os.Exit(1)
 }
